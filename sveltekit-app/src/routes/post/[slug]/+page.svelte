@@ -2,7 +2,7 @@
 	import { PortableText } from '@portabletext/svelte';
 	import { useQuery } from '@sanity/svelte-loader';
 	import { formatDate, toPlainText, truncateText } from '$lib/utils';
-	import { urlFor } from '$lib/sanity/image';
+	import { urlFor, srcsetFor } from '$lib/sanity/image';
 	import type { PageData } from './$types';
 	import ChevronLeft from '@lucide/svelte/icons/chevron-left';
 	import ChevronRight from '@lucide/svelte/icons/chevron-right';
@@ -110,8 +110,11 @@
 		<div class="aspect-auto w-full md:my-4 my-2">
 			<img
 				class="h-full w-full rounded-md object-cover"
-				src={urlFor(post.mainImage).url()}
+				src={urlFor(post.mainImage).width(1200).fit('max').url()}
+				srcset={srcsetFor(post.mainImage, [640, 960, 1200, 1800])}
+				sizes="(min-width: 1280px) 1200px, 100vw"
 				alt="Cover image for {post.title}"
+				fetchpriority="high"
 			/>
 		</div>
 	{:else}
@@ -162,7 +165,7 @@
 								aria-label="View image {i + 1} in full screen"
 							>
 								<img 
-									src={urlFor(image.asset).url()} 
+									src={urlFor(image.asset).height(500).url()}
 									alt={post.title + ' gallery image ' + (i + 1)} 
 									class="w-full h-full object-cover hover:scale-105 transition-transform duration-500" 
 									loading="lazy"
@@ -202,7 +205,7 @@
 
 		<div class="relative max-w-[90vw] max-h-[90vh]" onclick={(e) => e.stopPropagation()}>
 			<img 
-				src={urlFor(post.gallery[currentIndex].asset).url()} 
+				src={urlFor(post.gallery[currentIndex].asset).width(2000).height(2000).fit('max').url()}
 				alt={post.title + ' gallery image ' + (currentIndex + 1)}
 				class="max-w-full max-h-[90vh] object-contain"
 			/>

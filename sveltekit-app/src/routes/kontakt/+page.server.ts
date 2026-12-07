@@ -1,9 +1,10 @@
 import type { PageServerLoad } from './$types';
-import { serverClient } from '$lib/server/sanity/client';
+import { getClient } from '$lib/server/sanity/client';
 import { contactQuery } from '$lib/sanity/queries';
 
-export const load: PageServerLoad = async () => {
-    const data = await serverClient.fetch(contactQuery);
+export const load: PageServerLoad = async ({ locals }) => {
+    const sanity = getClient(locals.preview);
+    const data = await sanity.fetch(contactQuery);
     return {
         contact: data
     };
