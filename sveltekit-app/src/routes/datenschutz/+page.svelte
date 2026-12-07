@@ -7,6 +7,7 @@
 	import SanityLink from '../../components/ui/SanityLink.svelte';
 	import SanityQuote from '../../components/ui/SanityQuote.svelte';
 	import SEO from '../../components/SEO.svelte';
+	import MapConsentSettings from '../../components/ui/MapConsentSettings.svelte';
     
 	export let data: PageData;
     $: datenschutz = data.datenschutz;
@@ -40,6 +41,7 @@
                     }
                 }}
             />
+            <MapConsentSettings />
         </div>
     {:else}
         <p>Lade Datenschutzerklärung...</p>
