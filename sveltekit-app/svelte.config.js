@@ -8,9 +8,8 @@ const config = {
 	preprocess: vitePreprocess(),
 
 	kit: {
-		// adapter-vercel direkt statt adapter-auto: adapter-auto lädt auf Vercel adapter-vercel@4,
-		// das nur Node 18/20 unterstützt. Die Laufzeit folgt der Node-Version aus "engines" bzw. Vercel.
-		adapter: adapter()
+		// fra1 instead of Vercel's default iad1 (US East): visitors are in Germany.
+		adapter: adapter({ regions: ['fra1'] })
 	}
 };
 

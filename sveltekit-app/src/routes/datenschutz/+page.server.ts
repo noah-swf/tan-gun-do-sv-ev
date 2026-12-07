@@ -1,9 +1,9 @@
-import { client } from '$lib/sanity/client';
+import { getClient } from '$lib/server/sanity/client';
 import { datenschutzQuery } from '$lib/sanity/queries';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
-	const datenschutz = await client.fetch(datenschutzQuery);
+export const load: PageServerLoad = async ({ locals }) => {
+	const datenschutz = await getClient(locals.preview).fetch(datenschutzQuery);
 	return {
 		datenschutz
 	};

@@ -1,8 +1,8 @@
-import { client } from '$lib/sanity/client';
+import { getClient } from '$lib/server/sanity/client';
 import groq from 'groq';
 import type { PageServerLoad } from './$types';
 
-export const load: PageServerLoad = async () => {
+export const load: PageServerLoad = async ({ locals }) => {
   const query = groq`*[_type == "probetraining"][0]{
     title,
     heroImage,
@@ -16,7 +16,7 @@ export const load: PageServerLoad = async () => {
     }
   }`;
 
-  const probetraining = await client.fetch(query);
+  const probetraining = await getClient(locals.preview).fetch(query);
 
   return {
     probetraining

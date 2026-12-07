@@ -1,5 +1,5 @@
 <script>
-    import logo from '$lib/assets/logo.webp';
+    import logo from '$lib/assets/logo-128.webp';
     const links = [
         { href: '/datenschutz', name: 'Datenschutz' },
         { href: '/impressum', name: 'Impressum' }
@@ -13,7 +13,7 @@
 		<nav class="py-4 w-full">
 			<div class="flex flex-col md:flex-row md:items-center md:justify-between">
 				<div class="flex flex-col md:flex-row md:items-center space-x-4 space-y-4 md:space-y-0">
-					<img src={logo} alt="Logo Tan Gun Do" class="h-12 w-12" />
+					<img src={logo} alt="Logo Tan Gun Do" class="h-12 w-12" width="48" height="48" loading="lazy" />
 					<h1 class="font-semibold">&copy; {year} Tan Gun Do SV e.V.</h1>
 				</div>
 

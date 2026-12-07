@@ -1,10 +1,11 @@
 <script lang="ts">
-	import { isPreviewing, VisualEditing } from '@sanity/visual-editing/svelte';
+	import { isPreviewing } from '@sanity/visual-editing/svelte';
 	import { injectAnalytics } from '@vercel/analytics/sveltekit'
 	import { dev } from '$app/environment';
-	import LiveMode from '../components/LiveMode.svelte';
 	import { page } from '$app/stores';
 	import "../app.css";
+	import poppins400 from '$lib/assets/fonts/poppins-latin-400.woff2';
+	import poppins600 from '$lib/assets/fonts/poppins-latin-600.woff2';
 
 	import Navbar from '../components/Navbar.svelte';
 	import Footer from '../components/Footer.svelte';
@@ -16,7 +17,19 @@
 
 	let { children }: Props = $props();
 	injectAnalytics({ mode: dev ? 'development' : 'production' });
+
+	// Only needed in Sanity preview; dynamic import keeps them out of the bundle for regular visitors.
+	const loadPreviewTools = () =>
+		Promise.all([
+			import('@sanity/visual-editing/svelte').then((m) => m.VisualEditing),
+			import('../components/LiveMode.svelte').then((m) => m.default)
+		]);
 </script>
+
+<svelte:head>
+	<link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin="anonymous" />
+	<link rel="preload" href={poppins600} as="font" type="font/woff2" crossorigin="anonymous" />
+</svelte:head>
 
 <SEO />
 
@@ -46,6 +59,8 @@
 </div>
 
 {#if $isPreviewing}
-	<VisualEditing />
-	<LiveMode />
+	{#await loadPreviewTools() then [VisualEditing, LiveMode]}
+		<VisualEditing />
+		<LiveMode />
+	{/await}
 {/if}

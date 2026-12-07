@@ -2,9 +2,10 @@
     import { onDestroy, tick } from 'svelte';
     import ButtonFilled from '../ui/ButtonFilled.svelte';
     import ButtonOutlined from '../ui/ButtonOutlined.svelte';
-    import { urlFor } from '$lib/sanity/image';
+    import { urlFor, srcsetFor } from '$lib/sanity/image';
     import type { HeroContent, HeroSlide } from '$lib/sanity/queries';
     import logo from '$lib/assets/logo.webp';
+    import logo400 from '$lib/assets/logo-400.webp';
 	import ButtonLeft from '../ui/ButtonLeft.svelte';
 	import ButtonRight from '../ui/ButtonRight.svelte';
 
@@ -31,17 +32,13 @@
     const titleLines = $derived(computedTitle.split('\n'));
 
     const TRANSITION_DURATION_MS = 300;
-    let positionIndex = $state(0);
+    // With clones, index 0 is the last slide's clone. Set the start position during SSR so the
+    // first real slide is in the initial HTML (it is the LCP element).
+    // svelte-ignore state_referenced_locally
+    let positionIndex = $state(filteredSlides.length > 1 ? 1 : 0);
     let enableTransition = $state(false);
-    let loading = $state(true);
     const DEFAULT_DURATION_MS = 5000;
     let timer: ReturnType<typeof setTimeout> | null = null;
-
-    $effect(() => {
-        if (filteredSlides.length === 0) {
-            loading = false;
-        }
-    });
 
     function clearAutoplay() {
         if (timer) {
@@ -79,11 +76,21 @@
         resetAutoplay();
     }
 
-    const getSlideImageUrl = (slide: HeroSlide, isActive: boolean) => {
-        if (!slide.image) return '';
-        const builder = urlFor(slide.image).auto('format').quality(isActive ? 85 : 70);
-        return builder.width(1600).height(900).url();
-    };
+    // The slide box is roughly 6:5 (50vw × ~73vh on desktop, 100vw × 40vh on mobile). Cropping to
+    // that ratio in Sanity (hotspot-aware) makes `sizes` accurate; a 16:9 image would be scaled up
+    // to the box height by object-cover and look blurry.
+    const HERO_ASPECT = 6 / 5;
+    const HERO_QUALITY = 85;
+    const HERO_WIDTHS = [640, 960, 1280, 1600, 1920];
+    const HERO_SIZES = '(min-width: 1024px) 55vw, 100vw';
+
+    const getSlideImageUrl = (slide: HeroSlide) =>
+        slide.image
+            ? urlFor(slide.image).width(1280).height(Math.round(1280 / HERO_ASPECT)).fit('crop').quality(HERO_QUALITY).url()
+            : '';
+
+    const getSlideSrcset = (slide: HeroSlide) =>
+        slide.image ? srcsetFor(slide.image, HERO_WIDTHS, { aspect: HERO_ASPECT, quality: HERO_QUALITY }) : '';
 
     type DisplaySlide = {
         slide: HeroSlide;
@@ -91,27 +98,31 @@
         actualIndex: number;
     };
 
-    let displayedSlides = $state<DisplaySlide[]>([]);
+    // $derived, not $effect: effects don't run during SSR, so slides would only appear after hydration.
+    let displayedSlides: DisplaySlide[] = $derived.by(() => {
+        const slides = filteredSlides.map((slide, index) => ({
+            slide,
+            key: slide._key ?? `slide-${index}`,
+            actualIndex: index
+        }));
+        if (slides.length <= 1) return slides;
 
-    function handleImageLoad(node: HTMLImageElement, index: number) {
-        if (!loading) return;
-
-        const check = () => {
-            if (index === positionIndex) loading = false;
-        };
-
-        if (node.complete) {
-            check();
-        }
-
-        node.addEventListener('load', check);
-
-        return {
-            destroy() {
-                node.removeEventListener('load', check);
+        const last = filteredSlides[filteredSlides.length - 1];
+        const first = filteredSlides[0];
+        return [
+            {
+                slide: last,
+                key: `${last._key ?? 'slide-last'}-clone-head`,
+                actualIndex: filteredSlides.length - 1
+            },
+            ...slides,
+            {
+                slide: first,
+                key: `${first._key ?? 'slide-first'}-clone-tail`,
+                actualIndex: 0
             }
-        };
-    }
+        ];
+    });
 
     function getActiveIndex() {
         if (!filteredSlides.length) return 0;
@@ -154,56 +165,12 @@
     });
 
     $effect(() => {
-        if (!filteredSlides.length) {
-            displayedSlides = [];
+        // Slides can change at runtime (Sanity live preview): snap back into range.
+        if (filteredSlides.length <= 1) {
             positionIndex = 0;
             enableTransition = false;
             return;
         }
-
-        if (filteredSlides.length === 1) {
-            displayedSlides = filteredSlides.map((slide, index) => ({
-                slide,
-                key: slide._key ?? `slide-${index}`,
-                actualIndex: index
-            }));
-            positionIndex = 0;
-            enableTransition = false;
-            return;
-        }
-
-        const last = filteredSlides[filteredSlides.length - 1];
-        const first = filteredSlides[0];
-
-        displayedSlides = [
-            {
-                slide: last,
-                key: `${last._key ?? 'slide-last'}-clone-head`,
-                actualIndex: filteredSlides.length - 1
-            },
-            ...filteredSlides.map((slide, index) => ({
-                slide,
-                key: slide._key ?? `slide-${index}`,
-                actualIndex: index
-            })),
-            {
-                slide: first,
-                key: `${first._key ?? 'slide-first'}-clone-tail`,
-                actualIndex: 0
-            }
-        ];
-
-        if (positionIndex === 0) {
-            positionIndex = 1;
-            enableTransition = false;
-            void tick().then(() => {
-                enableTransition = true;
-            });
-        }
-    });
-
-    $effect(() => {
-        if (filteredSlides.length <= 1) return;
 
         if (positionIndex <= 0 || positionIndex > filteredSlides.length) {
             void snapWithoutTransition(1);
@@ -230,15 +197,20 @@
                 <ButtonOutlined href="/news">Neuigkeiten ansehen</ButtonOutlined>
             </div>
         </div>
-        <img src={logo} alt="Tan Gun Do Logo" class="absolute left-0 lg:left-1/4 top-[52vh] lg:top-[5vh] -z-1 lg:w-xl w-40 opacity-10" />
+        <img
+            src={logo400}
+            srcset="{logo400} 400w, {logo} 1080w"
+            sizes="(min-width: 1024px) 576px, 160px"
+            width="1080"
+            height="1080"
+            fetchpriority="low"
+            decoding="async"
+            alt="Tan Gun Do Logo"
+            class="absolute left-0 lg:left-1/4 top-[52vh] lg:top-[5vh] -z-1 lg:w-xl w-40 opacity-10" />
     </div>
     <div class="w-full lg:w-1/2 h-[40vh] lg:h-[87.5vh] flex flex-col lg:justify-center items-start lg:space-y-6 lg:relative lg:right-0 order-1 lg:order-2">
-        <div class="relative w-full h-full lg:h-10/12 overflow-hidden lg:rounded-l-lg shadow-lg">
-            {#if loading}
-                <div class="absolute inset-0 z-20 bg-gray-200 animate-pulse w-full h-full"></div>
-            {/if}
+        <div class="relative w-full h-full lg:h-10/12 overflow-hidden lg:rounded-l-lg shadow-lg bg-gray-200">
             {#if filteredSlides.length > 0}
-                {@const activeIndex = getActiveIndex()}
                 <div
                     class="flex h-full w-full"
                     style={`transform: translateX(-${positionIndex * 100}%); transition: ${enableTransition ? `transform ${TRANSITION_DURATION_MS}ms ease-in-out` : 'none'}; will-change: transform;`}
@@ -248,14 +220,14 @@
                         <figure class="relative h-full w-full flex-shrink-0">
                             <img
                                 class="h-full w-full object-cover"
-                                src={getSlideImageUrl(item.slide, item.actualIndex === activeIndex)}
+                                src={getSlideImageUrl(item.slide)}
+                                srcset={getSlideSrcset(item.slide)}
+                                sizes={HERO_SIZES}
+                                width="1200"
+                                height="1000"
                                 alt={item.slide.alt || 'Hero Bild'}
-                                loading={filteredSlides.length > 1
-                                    ? index === positionIndex
-                                        ? 'eager'
-                                        : 'lazy'
-                                    : 'eager'}
-                                use:handleImageLoad={index}
+                                loading={index === positionIndex ? 'eager' : 'lazy'}
+                                fetchpriority={index === positionIndex ? 'high' : 'auto'}
                             />
                         </figure>
                     {/each}

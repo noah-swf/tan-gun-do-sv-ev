@@ -1,8 +1,8 @@
-import { serverClient } from '$lib/server/sanity/client';
+import { getClient } from '$lib/server/sanity/client';
 import groq from 'groq';
 
 export async function GET({ url }) {
-	const posts = await serverClient.fetch(groq`*[_type == "newsPost" && defined(slug.current)] {
+	const posts = await getClient().fetch(groq`*[_type == "newsPost" && defined(slug.current)] {
 		"slug": slug.current,
 		_updatedAt
 	}`);

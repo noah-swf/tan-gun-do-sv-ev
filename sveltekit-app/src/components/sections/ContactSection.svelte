@@ -134,7 +134,7 @@
         </div>
         <div class="hidden md:flex md:flex-1 max-h-1/3 border border-gray-300 rounded-lg">
             {#if contact?.image}
-                <img src={urlFor(contact.image).url()} alt="Contact" class="w-full h-full object-cover rounded-lg shadow-lg"/>
+                <img src={urlFor(contact.image).width(1000).fit('max').url()} alt="Contact" loading="lazy" class="w-full h-full object-cover rounded-lg shadow-lg"/>
             {:else}
                 <img src={Logo} alt="logo" class="w-full h-full object-cover rounded-lg shadow-lg"/>
             {/if}

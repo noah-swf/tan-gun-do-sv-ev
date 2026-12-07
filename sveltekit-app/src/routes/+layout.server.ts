@@ -1,4 +1,11 @@
+import type { Config } from '@sveltejs/adapter-vercel';
+import { isr } from '$lib/server/isr';
 import type { LayoutServerLoad } from './$types';
+
+// Applies to all pages; paginated pages override it with their query params.
+export const config: Config = {
+	isr: isr()
+};
 
 export const load: LayoutServerLoad = (event) => {
 	// The `event.locals.preview` value received here is set by the helper function

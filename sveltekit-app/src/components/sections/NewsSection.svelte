@@ -1,6 +1,5 @@
 <script lang="ts">
   import NewsCard from '../ui/NewsCard.svelte';
-  import Welcome from '../Welcome.svelte';
   import type { Post } from '$lib/sanity/queries';
 
   import ChevronRight from '@lucide/svelte/icons/chevron-right';

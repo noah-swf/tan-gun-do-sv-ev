@@ -57,6 +57,7 @@ export interface units{
 	ageGroup: string;
 	timeslot: string;
 	location?: string;
+	comment?: string;
 }
 
 export interface FAQ {
@@ -67,7 +68,7 @@ export interface FAQ {
 
 export interface Trainingszeiten {
 	_id?: string;
-	day: ('monday' | 'tuesday' | 'wednesday' | 'thursday' | 'friday' | 'saturday' | 'sunday');
+	day: 'Montag' | 'Dienstag' | 'Mittwoch' | 'Donnerstag' | 'Freitag' | 'Samstag' | 'Sonntag';
 	units: units[];
 }
 

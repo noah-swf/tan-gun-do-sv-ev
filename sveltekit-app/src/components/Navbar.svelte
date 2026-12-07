@@ -1,9 +1,6 @@
 <script>
-    import { isPreviewing, VisualEditing } from '@sanity/visual-editing/svelte';
 	import { page } from '$app/stores';
-	import LiveMode from '../components/LiveMode.svelte';
-	import "../app.css";
-	import logo from '$lib/assets/logo.webp';
+	import logo from '$lib/assets/logo-128.webp';
 	import { afterNavigate } from '$app/navigation';
 
 	let scrollY = 0;
