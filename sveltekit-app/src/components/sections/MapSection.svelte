@@ -3,18 +3,17 @@
   import ButtonFilled from '../ui/ButtonFilled.svelte';
   import ButtonOutlined from '../ui/ButtonOutlined.svelte';
 
+  import { hasMapConsent, grantMapConsent } from '$lib/mapConsent';
+
   let showMap = false;
 
   onMount(() => {
-    const stored = sessionStorage.getItem('map-consent');
-    if (stored === 'true') {
-      showMap = true;
-    }
+    showMap = hasMapConsent();
   });
 
   function enableMap() {
+    grantMapConsent();
     showMap = true;
-    sessionStorage.setItem('map-consent', 'true');
   }
 </script>
 
@@ -30,11 +29,10 @@
         referrerpolicy="no-referrer-when-downgrade"
         title="Karte und Anfahrt"></iframe>
     {:else}
-      <div class="border border-gray-300 rounded-xl w-full lg:w-[800px] h-[300px] lg:h-[600px] mt-6 flex flex-col items-center justify-center bg-gray-50 p-6 text-center">
+      <div class="border border-gray-300 rounded-xl w-full lg:w-[800px] min-h-[300px] lg:h-[600px] mt-6 flex flex-col items-center justify-center bg-gray-50 p-6 text-center">
         <p class="text-gray-600 mb-4 max-w-md">
-          Klicken Sie auf den Button, um die Google Maps Karte zu laden.
-          Dabei werden personenbezogene Daten an Google übermittelt.
-          Weitere Informationen finden Sie in unserer <a href="/datenschutz" class="text-red hover:underline">Datenschutzerklärung</a>.
+          Beim Laden der Karte werden Daten an Google übermittelt und Ihre Wahl im Browser gespeichert.
+          <a href="/datenschutz" class="text-red hover:underline">Mehr erfahren</a>
         </p>
         <div class="w-50">
            <ButtonFilled onclick={enableMap}>
