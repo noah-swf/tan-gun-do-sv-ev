@@ -205,7 +205,7 @@
 
 		<div class="relative max-w-[90vw] max-h-[90vh]" onclick={(e) => e.stopPropagation()}>
 			<img 
-				src={urlFor(post.gallery[currentIndex].asset).width(2000).height(2000).fit('max').url()}
+				src={urlFor(post.gallery[currentIndex].asset).maxWidth(2000).maxHeight(2000).url()}
 				alt={post.title + ' gallery image ' + (currentIndex + 1)}
 				class="max-w-full max-h-[90vh] object-contain"
 			/>
