@@ -33,6 +33,14 @@ html {
   background-color: #fff;
 }
 
+/* Sanity Portable Text: an empty line in the editor is stored as an empty block and
+   rendered as an empty <p>. Tailwind's preflight removes paragraph margins (and the
+   `prose` classes have no effect, @tailwindcss/typography is not installed), so that
+   <p> would collapse to 0px and the blank line disappears. Keep it one line tall. */
+.prose p {
+  min-height: 1lh;
+}
+
 @theme {
   --font-poppins: "Poppins", Arial;  
   --color-red: #CE2A37; /* Logo Red */
