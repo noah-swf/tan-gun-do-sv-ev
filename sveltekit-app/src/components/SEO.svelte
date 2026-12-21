@@ -11,9 +11,11 @@
 		modifiedAt?: string;
 	}
 
+	const DEFAULT_TITLE = 'Tan-Gun-Do SV. e.V. | Taekwondo in Essen-Schonnebeck';
+
 	let {
-		title = 'Tan-Gun-Do SV. e.V. - Taekwondo Kampfsportverein',
-		description = 'Willkommen beim Tan-Gun-Do SV. e.V. Wir bieten Taekwondo Training für alle Altersgruppen.',
+		title = DEFAULT_TITLE,
+		description = 'Willkommen beim Tan-Gun-Do SV. e.V. in Essen-Schonnebeck. Wir bieten Taekwondo-Training für alle Altersgruppen.',
 		image,
 		type = 'website',
 		author,
@@ -25,7 +27,7 @@
 	const canonicalUrl = $page.url.href;
 	const socialImage = image || `${siteUrl}/favicon/android-chrome-512x512.png`; // Fallback image
 	const titleTemplate = '%s | Tan-Gun-Do';
-	const fullTitle = title === 'Tan-Gun-Do SV. e.V. - Taekwondo Kampfsportverein' ? title : titleTemplate.replace('%s', title);
+	const fullTitle = title === DEFAULT_TITLE ? title : titleTemplate.replace('%s', title);
 </script>
 
 <svelte:head>

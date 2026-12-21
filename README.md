@@ -8,7 +8,7 @@
 ![image](https://img.shields.io/badge/Vercel-000000?style=for-the-badge&logo=vercel&logoColor=white)
 
 
-Willkommen im Repository der offiziellen Website des **Tan Gun Do SV e.V.**, dem Taekwondo- und Selbstverteidigungsverein aus Essen-Schonnebeck.
+Willkommen im Repository der offiziellen Website des **Tan Gun Do SV. e.V.**, dem Taekwondo- und Selbstverteidigungsverein aus Essen-Schonnebeck.
 
 Diese Website dient als digitale Anlaufstelle für Mitglieder und Interessierte, um Informationen über Trainingszeiten, aktuelle Neuigkeiten, Termine und den Verein selbst zu erhalten.
 
@@ -90,7 +90,7 @@ npm run dev
 ```
 ## ⚖️ License & Usage
 
-**© 2026 Tan Gun Do SV e.V. - All Rights Reserved.**
+**© 2026 Tan Gun Do SV. e.V. - All Rights Reserved.**
 
 This repository is published for **portfolio and demonstration purposes only**.
 
@@ -107,4 +107,4 @@ Entwickelt mit ❤️ von:
 
 ---
 
-© 2026 Tan Gun Do SV e.V.
+© 2026 Tan Gun Do SV. e.V.

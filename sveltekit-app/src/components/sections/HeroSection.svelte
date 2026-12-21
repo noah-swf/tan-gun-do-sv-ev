@@ -17,7 +17,7 @@
 
     const age = new Date().getFullYear() - 1997;
     const AGE_PLACEHOLDER = '{age}';
-    const FALLBACK_TITLE = '{age} Jahre Tan Gun Do -\nEssen Schonnebeck';
+    const FALLBACK_TITLE = '{age} Jahre Taekwondo in \nEssen Schonnebeck';
     const FALLBACK_SUBTITLE = 'Wir sind ein Taekwondo-Verein mit viel Spaß an Bewegung, der respektvollen Umgang und Gemeinschaft für alle Altersgruppen bietet.';
 
     const applyAgePlaceholder = (input: string) =>
