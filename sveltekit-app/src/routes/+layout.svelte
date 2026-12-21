@@ -9,7 +9,6 @@
 
 	import Navbar from '../components/Navbar.svelte';
 	import Footer from '../components/Footer.svelte';
-	import SEO from '../components/SEO.svelte';
 
 	interface Props {
 		children?: import('svelte').Snippet;
@@ -30,8 +29,6 @@
 	<link rel="preload" href={poppins400} as="font" type="font/woff2" crossorigin="anonymous" />
 	<link rel="preload" href={poppins600} as="font" type="font/woff2" crossorigin="anonymous" />
 </svelte:head>
-
-<SEO />
 
 {#if $isPreviewing}
 	<a href={`/preview/disable?redirect=${$page.url.pathname}`} class="preview-toggle">
